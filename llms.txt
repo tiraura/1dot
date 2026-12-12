@@ -4,7 +4,7 @@
 
 ## サイト概要
 - **サイト名**: 1dot
-- **URL**: `[仮: https://example.com/]`
+- **URL**: https://1dot.dev/
 - **技術構成**: Godot Engine 4.x（GDScript / WebGL 2.0 シングルスレッド Webエクスポート）
 - **ホスティング**: Cloudflare Pages
 - **操作方法**: PCマウスクリック / スマートフォンタップによるポイント＆クリック型
