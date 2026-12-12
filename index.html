@@ -14,6 +14,9 @@
 	<meta property="og:description" content="ピクセルアートの隠れ家酒場をクリックして巡る個人ポートフォリオサイト。作品集・プロフィール・遊戯室・VIPルームを収録。">
 	<meta property="og:url" content="https://1dot.dev/">
 	<meta property="og:image" content="https://1dot.dev/ogp.png">
+	<meta property="og:image:type" content="image/png">
+	<meta property="og:image:width" content="1200">
+	<meta property="og:image:height" content="630">
 	<meta property="og:locale" content="ja_JP">
 
 	<!-- Twitter Card -->
@@ -34,7 +37,7 @@
 				"alternateName": "1dot — Pixel Art Portfolio Bar",
 				"url": "https://1dot.dev/",
 				"inLanguage": "ja",
-				"description": "美しいピクセルアートの隠れ家酒場をクリックして巡る、Godot 4 製ポイント＆クリック型ポートフォリオサイト。"
+				"description": "美しいピクセルアートの隠れ家酒場をクリックして巡る、ポイント＆クリック型のインタラクティブWebポートフォリオサイト。"
 			},
 			{
 				"@type": "Person",
@@ -54,6 +57,9 @@
 	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
+	<link rel="icon" type="image/png" href="./icon_1dot.png">
+	<link rel="shortcut icon" type="image/png" href="./icon_1dot.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="./icon_1dot.png">
 
 	<style>
 		*, *::before, *::after {
@@ -188,12 +194,12 @@
 		<div id="loading-error" class="loading-error"></div>
 	</div>
 
-	<!-- AIO / 検索エンジン・AIクローラー向けサイト概要（ゲーム画面は邪魔しません） -->
+	<!-- AIO / 検索エンジン・AIクローラー向けサイト概要 -->
 	<main class="sr-only" aria-label="1dot ポートフォリオサイト概要">
 		<h1>1dot — Pixel Art Portfolio Bar</h1>
 		<p>
 			「1dot」は、繊細でノスタルジックなピクセルアート（ドット絵）の隠れ家バーを舞台にした、
-			ポイント＆クリック型の個人ポートフォリオサイトです（Godot 4 / WebGL 2.0 製）。
+			ポイント＆クリック型のインタラクティブWebポートフォリオ空間です。
 		</p>
 		<section>
 			<h2>作者情報</h2>
@@ -207,8 +213,8 @@
 				<li>Skills（中央のボトル棚）: 使用技術・ツール・制作スキル</li>
 				<li>Contact（店内の黒電話）: お問い合わせ窓口</li>
 				<li>Links（カードスタンド）: X (Twitter)・GitHub 等の外部リンク</li>
-				<li>遊戯室（GAMEドア）: ミニゲーム用空間</li>
-				<li>VIPルーム（VIPドア）: オリジナルゲーム用空間</li>
+				<li>遊戯室（GAMEドア）: カードゲーム・ダーツ・レトロアーケードを楽しめる空間</li>
+				<li>VIPルーム（VIPドア）: オリジナル作品を展示する特別なギャラリー空間</li>
 			</ul>
 		</section>
 	</main>
@@ -216,8 +222,8 @@
 	<script src="index.js"></script>
 	<script>
 		(function () {
-			const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":14595660,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-			const engine = new Engine(GODOT_CONFIG);
+			const APP_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16974788,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+			const engine = new Engine(APP_CONFIG);
 
 			const loadingScreen = document.getElementById('loading-screen');
 			const barFill = document.getElementById('loading-bar-fill');
@@ -236,6 +242,8 @@
 			}
 
 			engine.startGame({
+				onPrint: function () {},
+				onPrintError: function () {},
 				onProgress: function (current, total) {
 					if (total > 0) {
 						const pct = Math.min(100, Math.round((current / total) * 100));
@@ -252,8 +260,7 @@
 				setTimeout(function () {
 					loadingScreen.style.display = 'none';
 				}, 480);
-			}).catch(function (err) {
-				console.error(err);
+			}).catch(function () {
 				showError('起動中にエラーが発生しました。ページを再読み込みしてお試しください。');
 			});
 		})();
