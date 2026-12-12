@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+	<title>1dot — Pixel Art Portfolio Bar</title>
+	<meta name="description" content="繊細でノスタルジックなピクセルアートの隠れ家バーを巡る、ポイント＆クリック型の個人ポートフォリオサイト「1dot」。プロフィール・制作実績・スキル・ミニゲーム空間を収録。">
+	<meta name="theme-color" content="#120e14">
+
+	<!-- OGP (Open Graph Protocol) -->
+	<meta property="og:type" content="website">
+	<meta property="og:site_name" content="1dot">
+	<meta property="og:title" content="1dot — Pixel Art Portfolio Bar">
+	<meta property="og:description" content="ピクセルアートの隠れ家酒場をクリックして巡る個人ポートフォリオサイト。作品集・プロフィール・遊戯室・VIPルームを収録。">
+	<meta property="og:url" content="https://example.com/">
+	<meta property="og:image" content="https://example.com/ogp.png">
+	<meta property="og:locale" content="ja_JP">
+
+	<!-- Twitter Card -->
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="1dot — Pixel Art Portfolio Bar">
+	<meta name="twitter:description" content="ピクセルアートの隠れ家酒場をクリックして巡る個人ポートフォリオサイト「1dot」。">
+	<meta name="twitter:image" content="https://example.com/ogp.png">
+
+	<!-- AIO / 構造化データ (JSON-LD: WebSite & Person) ※公開時に [仮] 項目を正式URL・名称へ差し替え -->
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "WebSite",
+				"@id": "https://example.com/#website",
+				"name": "1dot",
+				"alternateName": "1dot — Pixel Art Portfolio Bar",
+				"url": "https://example.com/",
+				"inLanguage": "ja",
+				"description": "美しいピクセルアートの隠れ家酒場をクリックして巡る、Godot 4 製ポイント＆クリック型ポートフォリオサイト。"
+			},
+			{
+				"@type": "Person",
+				"@id": "https://example.com/#author",
+				"name": "[仮: 作者名]",
+				"description": "[仮: ピクセルアート×ゲーム開発のクリエイター / ポートフォリオ酒場「1dot」制作者]",
+				"url": "https://example.com/",
+				"sameAs": [
+					"https://x.com/username",
+					"https://github.com/username"
+				]
+			}
+		]
+	}
+	</script>
+
+	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+
+	<style>
+		*, *::before, *::after {
+			box-sizing: border-box;
+		}
+		html, body {
+			margin: 0;
+			padding: 0;
+			width: 100%;
+			height: 100dvh;
+			overflow: hidden;
+			background-color: #120e14;
+			color: #f5ede0;
+			font-family: "DotGothic16", "Yu Gothic UI", "Hiragino Kaku Gothic ProN", sans-serif;
+			touch-action: none;
+			-webkit-user-select: none;
+			user-select: none;
+		}
+		#canvas {
+			display: block;
+			width: 100%;
+			height: 100dvh;
+			outline: none;
+			background-color: #120e14;
+		}
+		/* ローディングオーバーレイ */
+		#loading-screen {
+			position: fixed;
+			inset: 0;
+			z-index: 100;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			background: radial-gradient(circle at 50% 45%, #1d1522 0%, #120e14 70%);
+			transition: opacity 0.45s ease-out;
+		}
+		#loading-screen.is-hidden {
+			opacity: 0;
+			pointer-events: none;
+		}
+		.loading-logo {
+			width: min(460px, 82vw);
+			height: auto;
+			margin-bottom: 0.4rem;
+			-webkit-mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, #000 56%, transparent 100%);
+			mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, #000 56%, transparent 100%);
+		}
+		.loading-title {
+			display: none;
+			font-size: clamp(2.2rem, 5vw, 3.4rem);
+			letter-spacing: 0.14em;
+			color: #e6c67c;
+			text-shadow: 0 0 18px rgba(230, 198, 124, 0.42);
+			margin: 0 0 0.35rem 0;
+			font-weight: 700;
+		}
+		.loading-subtitle {
+			font-size: 0.85rem;
+			letter-spacing: 0.18em;
+			color: #b8b0c0;
+			margin: 0 0 2rem 0;
+		}
+		.loading-bar-wrap {
+			width: min(320px, 76vw);
+			height: 6px;
+			background: rgba(255, 255, 255, 0.08);
+			border: 1px solid rgba(220, 184, 115, 0.45);
+			border-radius: 3px;
+			overflow: hidden;
+		}
+		.loading-bar-fill {
+			width: 0%;
+			height: 100%;
+			background: linear-gradient(90deg, #b88c42 0%, #f5d88a 60%, #fff2d0 100%);
+			box-shadow: 0 0 10px rgba(245, 216, 138, 0.55);
+			transition: width 0.12s ease-out;
+		}
+		.loading-percent {
+			margin-top: 0.75rem;
+			font-size: 0.8rem;
+			letter-spacing: 0.12em;
+			color: #d8c08a;
+		}
+		.loading-error {
+			display: none;
+			margin-top: 1.25rem;
+			max-width: 84vw;
+			padding: 0.8rem 1rem;
+			border: 1px solid rgba(255, 120, 120, 0.6);
+			border-radius: 4px;
+			background: rgba(40, 16, 22, 0.9);
+			color: #ffd0d0;
+			font-size: 0.85rem;
+			line-height: 1.6;
+			text-align: center;
+		}
+		/* AIクローラー・スクリーンリーダー向けの視覚的不可視テキスト概要 */
+		.sr-only {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			padding: 0;
+			margin: -1px;
+			overflow: hidden;
+			clip: rect(0, 0, 0, 0);
+			white-space: nowrap;
+			border: 0;
+		}
+	</style>
+</head>
+<body>
+	<canvas id="canvas">
+		お使いのブラウザは HTML5 Canvas / WebGL 2.0 に対応していません。
+	</canvas>
+
+	<!-- カスタムローディング画面（完了後に自動でフェードアウトして酒場へシームレス遷移） -->
+	<div id="loading-screen" role="status" aria-live="polite">
+		<img
+			id="loading-logo"
+			class="loading-logo"
+			src="./logo_1dot.png"
+			alt="1dot"
+			onerror="this.style.display='none'; document.getElementById('loading-fallback-title').style.display='block';"
+		>
+		<h1 id="loading-fallback-title" class="loading-title">1dot</h1>
+		<p class="loading-subtitle">- Pixel Art Portfolio Bar -</p>
+		<div class="loading-bar-wrap" aria-hidden="true">
+			<div id="loading-bar-fill" class="loading-bar-fill"></div>
+		</div>
+		<div id="loading-percent" class="loading-percent">LOADING 0%</div>
+		<div id="loading-error" class="loading-error"></div>
+	</div>
+
+	<!-- AIO / 検索エンジン・AIクローラー向けサイト概要（ゲーム画面は邪魔しません） -->
+	<main class="sr-only" aria-label="1dot ポートフォリオサイト概要">
+		<h1>1dot — Pixel Art Portfolio Bar</h1>
+		<p>
+			「1dot」は、繊細でノスタルジックなピクセルアート（ドット絵）の隠れ家バーを舞台にした、
+			ポイント＆クリック型の個人ポートフォリオサイトです（Godot 4 / WebGL 2.0 製）。
+		</p>
+		<section>
+			<h2>作者情報</h2>
+			<p>作者名: [仮: 作者名] / 肩書き: [仮: ピクセルアート×ゲーム開発のクリエイター]</p>
+		</section>
+		<section>
+			<h2>酒場（index）の収録コンテンツ</h2>
+			<ul>
+				<li>Profile（人物ポスター）: 作者プロフィール・自己紹介</li>
+				<li>Works（カウンターのメニュー表）: 制作実績・作品集</li>
+				<li>Skills（中央のボトル棚）: 使用技術・ツール・制作スキル</li>
+				<li>Contact（店内の黒電話）: お問い合わせ窓口</li>
+				<li>Links（カードスタンド）: X (Twitter)・GitHub 等の外部リンク</li>
+				<li>遊戯室（GAMEドア）: ミニゲーム用空間</li>
+				<li>VIPルーム（VIPドア）: オリジナルゲーム用空間</li>
+			</ul>
+		</section>
+	</main>
+
+	<script src="index.js"></script>
+	<script>
+		(function () {
+			const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":18072708,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+			const engine = new Engine(GODOT_CONFIG);
+
+			const loadingScreen = document.getElementById('loading-screen');
+			const barFill = document.getElementById('loading-bar-fill');
+			const percentText = document.getElementById('loading-percent');
+			const errorBox = document.getElementById('loading-error');
+
+			function showError(message) {
+				percentText.textContent = 'FAILED TO LOAD';
+				errorBox.textContent = message;
+				errorBox.style.display = 'block';
+			}
+
+			if (!Engine.isWebGLAvailable()) {
+				showError('WebGL 2.0 が利用できない環境です。最新のブラウザでアクセスしてください。');
+				return;
+			}
+
+			engine.startGame({
+				onProgress: function (current, total) {
+					if (total > 0) {
+						const pct = Math.min(100, Math.round((current / total) * 100));
+						barFill.style.width = pct + '%';
+						percentText.textContent = 'LOADING ' + pct + '%';
+					} else {
+						percentText.textContent = 'LOADING...';
+					}
+				}
+			}).then(function () {
+				barFill.style.width = '100%';
+				percentText.textContent = 'LOADING 100%';
+				loadingScreen.classList.add('is-hidden');
+				setTimeout(function () {
+					loadingScreen.style.display = 'none';
+				}, 480);
+			}).catch(function (err) {
+				console.error(err);
+				showError('起動中にエラーが発生しました。ページを再読み込みしてお試しください。');
+			});
+		})();
+	</script>
+</body>
+</html>
+
