@@ -57,9 +57,21 @@
 	<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	<link rel="icon" type="image/png" href="./icon_1dot.png">
-	<link rel="shortcut icon" type="image/png" href="./icon_1dot.png">
-	<link rel="apple-touch-icon" sizes="180x180" href="./icon_1dot.png">
+	<link rel="icon" type="image/png" href="./icon_1dot.png?v=2">
+	<link rel="shortcut icon" type="image/png" href="./icon_1dot.png?v=2">
+	<link rel="apple-touch-icon" sizes="180x180" href="./icon_1dot.png?v=2">
+	<script>
+		// 自動挿入されるデフォルトアイコンタグを除去し、1dot専用ファビコンを確実に優先させる
+		(function () {
+			var links = document.querySelectorAll('link[rel*="icon"]');
+			for (var i = 0; i < links.length; i++) {
+				var href = links[i].getAttribute('href') || '';
+				if (href.indexOf('icon_1dot.png') === -1) {
+					links[i].parentNode.removeChild(links[i]);
+				}
+			}
+		})();
+	</script>
 
 	<style>
 		*, *::before, *::after {
@@ -219,10 +231,39 @@
 		</section>
 	</main>
 
+	<script>
+		// WebブラウザのAutoplay制限でAudioContextがsuspendedのままになるのを防ぐ確実な解除フック
+		(function () {
+			var contexts = [];
+			var NativeAC = window.AudioContext || window.webkitAudioContext;
+			if (NativeAC) {
+				var WrappedAC = function () {
+					var ctx = new (Function.prototype.bind.apply(NativeAC, [null].concat(Array.prototype.slice.call(arguments))))();
+					contexts.push(ctx);
+					return ctx;
+				};
+				WrappedAC.prototype = NativeAC.prototype;
+				if (window.AudioContext) window.AudioContext = WrappedAC;
+				if (window.webkitAudioContext) window.webkitAudioContext = WrappedAC;
+			}
+			window.__1dotResumeAudio = function () {
+				for (var i = 0; i < contexts.length; i++) {
+					try {
+						if (contexts[i] && contexts[i].state === 'suspended') {
+							contexts[i].resume();
+						}
+					} catch (_) {}
+				}
+			};
+			['pointerdown', 'click', 'touchstart', 'keydown'].forEach(function (ev) {
+				window.addEventListener(ev, window.__1dotResumeAudio, { passive: true });
+			});
+		})();
+	</script>
 	<script src="index.js"></script>
 	<script>
 		(function () {
-			const APP_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16974788,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+			const APP_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":16973364,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 			const engine = new Engine(APP_CONFIG);
 
 			const loadingScreen = document.getElementById('loading-screen');
