@@ -184,6 +184,148 @@
 			white-space: nowrap;
 			border: 0;
 		}
+		/* スマートフォン向け ドレスコード（PC専用入店案内）画面 */
+		#dresscode-screen {
+			display: none;
+			position: fixed;
+			inset: 0;
+			z-index: 200;
+			overflow-y: auto;
+			touch-action: pan-y;
+			background-color: #120e14;
+			align-items: center;
+			justify-content: center;
+			padding: 24px 18px;
+		}
+		#dresscode-screen.is-active {
+			display: flex;
+		}
+		.dresscode-bg {
+			position: fixed;
+			inset: -24px;
+			z-index: 0;
+			background: url('./ogp.png') center center / cover no-repeat;
+			filter: blur(10px) brightness(0.30) saturate(0.95);
+			opacity: 0.85;
+			pointer-events: none;
+		}
+		.dresscode-vignette {
+			position: fixed;
+			inset: 0;
+			z-index: 1;
+			background: radial-gradient(circle at 50% 42%, rgba(28, 18, 34, 0.35) 0%, rgba(12, 8, 16, 0.88) 78%, rgba(9, 5, 14, 0.96) 100%);
+			pointer-events: none;
+		}
+		.dresscode-card {
+			position: relative;
+			z-index: 2;
+			width: min(440px, 100%);
+			padding: 32px 24px 30px;
+			background: rgba(18, 14, 22, 0.88);
+			border: 1px solid rgba(224, 190, 122, 0.52);
+			border-radius: 6px;
+			box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), inset 0 0 0 4px rgba(18, 14, 22, 0.9), inset 0 0 0 5px rgba(224, 190, 122, 0.22);
+			text-align: center;
+			animation: dresscodeFadeIn 0.45s ease-out both;
+		}
+		@keyframes dresscodeFadeIn {
+			from {
+				opacity: 0;
+				transform: translateY(10px);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+		.dresscode-logo {
+			width: min(260px, 74%);
+			height: auto;
+			margin: 0 auto 4px;
+			display: block;
+			-webkit-mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, #000 56%, transparent 100%);
+			mask-image: radial-gradient(ellipse 74% 68% at 50% 50%, #000 56%, transparent 100%);
+		}
+		.dresscode-divider {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 10px;
+			margin: 10px 0 16px;
+			color: rgba(230, 198, 124, 0.72);
+			font-size: 0.72rem;
+		}
+		.dresscode-divider::before,
+		.dresscode-divider::after {
+			content: "";
+			flex: 1;
+			max-width: 72px;
+			height: 1px;
+			background: linear-gradient(90deg, transparent, rgba(230, 198, 124, 0.55), transparent);
+		}
+		.dresscode-heading {
+			margin: 0 0 18px;
+			font-size: 0.95rem;
+			font-weight: 700;
+			letter-spacing: 0.16em;
+			color: #e6c67c;
+			text-shadow: 0 0 14px rgba(230, 198, 124, 0.32);
+		}
+		.dresscode-message {
+			margin: 0 0 26px;
+			font-size: 0.88rem;
+			line-height: 1.9;
+			color: #ede4d4;
+			letter-spacing: 0.04em;
+			text-align: left;
+			word-break: normal;
+			overflow-wrap: anywhere;
+		}
+		.dresscode-message strong {
+			color: #f6dca0;
+			font-weight: 700;
+		}
+		.dresscode-copy-btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 100%;
+			max-width: 280px;
+			padding: 12px 18px;
+			font-family: inherit;
+			font-size: 0.86rem;
+			letter-spacing: 0.08em;
+			color: #f6e7c4;
+			background: linear-gradient(180deg, rgba(58, 42, 66, 0.92) 0%, rgba(34, 24, 42, 0.96) 100%);
+			border: 1px solid rgba(230, 198, 124, 0.72);
+			border-radius: 4px;
+			box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+			cursor: pointer;
+			transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease, color 0.18s ease;
+			-webkit-tap-highlight-color: transparent;
+		}
+		.dresscode-copy-btn:hover,
+		.dresscode-copy-btn:focus-visible {
+			background: linear-gradient(180deg, rgba(84, 60, 92, 0.96) 0%, rgba(48, 34, 58, 0.98) 100%);
+			border-color: #f5d88a;
+			color: #fff6de;
+			outline: none;
+		}
+		.dresscode-copy-btn:active {
+			transform: scale(0.98);
+		}
+		.dresscode-copy-btn.is-copied {
+			background: linear-gradient(180deg, rgba(188, 146, 72, 0.95) 0%, rgba(146, 108, 46, 0.96) 100%);
+			border-color: #fff0c4;
+			color: #16101a;
+			font-weight: 700;
+		}
+		.dresscode-note {
+			margin: 14px 0 0;
+			font-size: 0.74rem;
+			letter-spacing: 0.08em;
+			color: rgba(200, 188, 210, 0.7);
+		}
 	</style>
 </head>
 <body>
@@ -208,6 +350,29 @@
 		<div id="loading-percent" class="loading-percent">LOADING 0%</div>
 		<div id="loading-error" class="loading-error"></div>
 	</div>
+
+	<!-- スマートフォン向け ドレスコード（PC専用入店案内）画面 -->
+	<section id="dresscode-screen" aria-label="PC専用入店案内">
+		<div class="dresscode-bg" aria-hidden="true"></div>
+		<div class="dresscode-vignette" aria-hidden="true"></div>
+		<div class="dresscode-card">
+			<img
+				class="dresscode-logo"
+				src="./logo_1dot.png"
+				alt="1dot"
+				onerror="this.style.display='none';"
+			>
+			<div class="dresscode-divider" aria-hidden="true">✦</div>
+			<h1 class="dresscode-heading">DRESS CODE — PC ONLY</h1>
+			<p class="dresscode-message">
+				いらっしゃいませ。繊細なピクセルアートと空間の空気感をそのまま味わっていただくため、当店は<strong>PCの大画面</strong>でのご来店専用となっております。恐れ入りますが、ぜひ PC ブラウザより改めてお立ち寄りください。
+			</p>
+			<button type="button" id="dresscode-copy-btn" class="dresscode-copy-btn">
+				URLをコピー（1dot.dev）
+			</button>
+			<p class="dresscode-note">https://1dot.dev/</p>
+		</div>
+	</section>
 
 	<!-- AIO / 検索エンジン・AIクローラー向けサイト概要 -->
 	<main class="sr-only" aria-label="1dot ポートフォリオサイト概要">
@@ -263,16 +428,86 @@
 			});
 		})();
 	</script>
-	<script src="index.js"></script>
 	<script>
 		(function () {
-			const APP_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38102388,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-			const engine = new Engine(APP_CONFIG);
+			function isSmartphoneVisitor() {
+				try {
+					var params = new URLSearchParams(window.location.search);
+					if (params.get('preview_mobile') === '1') {
+						return true;
+					}
+				} catch (_) {}
 
-			const loadingScreen = document.getElementById('loading-screen');
-			const barFill = document.getElementById('loading-bar-fill');
-			const percentText = document.getElementById('loading-percent');
-			const errorBox = document.getElementById('loading-error');
+				var ua = navigator.userAgent || '';
+				if (/iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|webOS/i.test(ua)) {
+					return true;
+				}
+
+				var isCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+				var hasFine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+				var minScreen = Math.min(window.screen.width || window.innerWidth, window.screen.height || window.innerHeight);
+				if (isCoarse && !hasFine && minScreen <= 768) {
+					return true;
+				}
+				return false;
+			}
+
+			var canvasEl = document.getElementById('canvas');
+			var loadingScreen = document.getElementById('loading-screen');
+			var dresscodeScreen = document.getElementById('dresscode-screen');
+
+			if (isSmartphoneVisitor()) {
+				// スマホ判定時は本体（.js / .wasm / .pck）を一切読み込まずドレスコード画面のみ即座に表示する
+				if (loadingScreen) loadingScreen.style.display = 'none';
+				if (canvasEl) canvasEl.style.display = 'none';
+				if (dresscodeScreen) dresscodeScreen.classList.add('is-active');
+
+				var copyBtn = document.getElementById('dresscode-copy-btn');
+				if (copyBtn) {
+					var defaultLabel = 'URLをコピー（1dot.dev）';
+					var resetTimer = null;
+					var showCopied = function () {
+						copyBtn.textContent = '✓ コピーしました';
+						copyBtn.classList.add('is-copied');
+						if (resetTimer) clearTimeout(resetTimer);
+						resetTimer = setTimeout(function () {
+							copyBtn.textContent = defaultLabel;
+							copyBtn.classList.remove('is-copied');
+						}, 2400);
+					};
+					copyBtn.addEventListener('click', function () {
+						var targetUrl = 'https://1dot.dev/';
+						if (navigator.clipboard && navigator.clipboard.writeText) {
+							navigator.clipboard.writeText(targetUrl).then(showCopied).catch(function () {
+								fallbackCopy(targetUrl, showCopied);
+							});
+						} else {
+							fallbackCopy(targetUrl, showCopied);
+						}
+					});
+				}
+				function fallbackCopy(text, onDone) {
+					try {
+						var ta = document.createElement('textarea');
+						ta.value = text;
+						ta.setAttribute('readonly', '');
+						ta.style.position = 'fixed';
+						ta.style.opacity = '0';
+						document.body.appendChild(ta);
+						ta.select();
+						ta.setSelectionRange(0, text.length);
+						document.execCommand('copy');
+						document.body.removeChild(ta);
+						onDone();
+					} catch (_) {}
+				}
+				return;
+			}
+
+			// PC 訪問時のみエンジン用スクリプトを動的読み込みして起動する
+			var barFill = document.getElementById('loading-bar-fill');
+			var percentText = document.getElementById('loading-percent');
+			var errorBox = document.getElementById('loading-error');
 
 			function showError(message) {
 				percentText.textContent = 'FAILED TO LOAD';
@@ -280,33 +515,44 @@
 				errorBox.style.display = 'block';
 			}
 
-			if (!Engine.isWebGLAvailable()) {
-				showError('WebGL 2.0 が利用できない環境です。最新のブラウザでアクセスしてください。');
-				return;
-			}
+			var engineScript = document.createElement('script');
+			engineScript.src = 'index.js';
+			engineScript.onload = function () {
+				var APP_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":38102388,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+				var engine = new Engine(APP_CONFIG);
 
-			engine.startGame({
-				onPrint: function () {},
-				onPrintError: function () {},
-				onProgress: function (current, total) {
-					if (total > 0) {
-						const pct = Math.min(100, Math.round((current / total) * 100));
-						barFill.style.width = pct + '%';
-						percentText.textContent = 'LOADING ' + pct + '%';
-					} else {
-						percentText.textContent = 'LOADING...';
-					}
+				if (!Engine.isWebGLAvailable()) {
+					showError('WebGL 2.0 が利用できない環境です。最新のブラウザでアクセスしてください。');
+					return;
 				}
-			}).then(function () {
-				barFill.style.width = '100%';
-				percentText.textContent = 'LOADING 100%';
-				loadingScreen.classList.add('is-hidden');
-				setTimeout(function () {
-					loadingScreen.style.display = 'none';
-				}, 480);
-			}).catch(function () {
-				showError('起動中にエラーが発生しました。ページを再読み込みしてお試しください。');
-			});
+
+				engine.startGame({
+					onPrint: function () {},
+					onPrintError: function () {},
+					onProgress: function (current, total) {
+						if (total > 0) {
+							var pct = Math.min(100, Math.round((current / total) * 100));
+							barFill.style.width = pct + '%';
+							percentText.textContent = 'LOADING ' + pct + '%';
+						} else {
+							percentText.textContent = 'LOADING...';
+						}
+					}
+				}).then(function () {
+					barFill.style.width = '100%';
+					percentText.textContent = 'LOADING 100%';
+					loadingScreen.classList.add('is-hidden');
+					setTimeout(function () {
+						loadingScreen.style.display = 'none';
+					}, 480);
+				}).catch(function () {
+					showError('起動中にエラーが発生しました。ページを再読み込みしてお試しください。');
+				});
+			};
+			engineScript.onerror = function () {
+				showError('読み込みに失敗しました。通信環境をご確認のうえ再読み込みしてください。');
+			};
+			document.body.appendChild(engineScript);
 		})();
 	</script>
 </body>
